@@ -10,7 +10,7 @@ Scaffold a blank TanStack Start app and apply the default toolchain. Follow the 
 
 Request: `$ARGUMENTS`
 
-Take the app name from the request, if it gives one. Run step 7 only if the user asked for a Cloudflare Worker, here or in their message.
+Take the app name from the request, if it gives one. Run step 8 only if the user asked for a Cloudflare Worker, here or in their message.
 
 ## 1. Choose the target
 
@@ -151,7 +151,16 @@ pnpm approve @cloudflare/oxlint-config @tanstack/react-router @tanstack/react-st
 
 Leave `@ui-sdk/core` pending: its skill is already installed in step 4. Do not use `--all`, and do not approve any other package without asking.
 
-## 6. Verify
+## 6. Remove the `#/*` alias
+
+The scaffold defines two aliases for `src`. Keep only `@/*`:
+
+- In `tsconfig.json`, remove `"#/*": ["./src/*"]` from `compilerOptions.paths`. Keep `"@/*"`.
+- In `package.json`, remove the `"#/*": "./src/*"` entry from `imports`, and the whole `imports` key if that leaves it empty.
+
+If any file in `src` imports from `#/`, change it to `@/`.
+
+## 7. Verify
 
 Build first: it generates `src/routeTree.gen.ts`, and type checking fails without it.
 
@@ -165,7 +174,7 @@ vp check --fix
 
 Both must pass. Fix the cause of any failure; do not disable rules or loosen the config to get a pass.
 
-## 7. Configure a Cloudflare Worker (only if requested)
+## 8. Configure a Cloudflare Worker (only if requested)
 
 Skip this step unless the user asked for a Cloudflare Worker. Do not offer it or add it by default.
 
@@ -203,7 +212,7 @@ Skip this step unless the user asked for a Cloudflare Worker. Do not offer it or
 
 Do not deploy or create Cloudflare resources unless the user asks.
 
-## 8. Report
+## 9. Report
 
 Keep it short. Tell the user:
 
