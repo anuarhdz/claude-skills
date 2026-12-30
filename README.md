@@ -68,3 +68,4 @@ claude plugin update anuarhdz@anuarhdz-skills
 | Skill | Description |
 | --- | --- |
 | [`new-tanstack-start`](skills/new-tanstack-start/SKILL.md) | Create a TanStack Start app with Vite+, pnpm, shared oxfmt and oxlint configs, ui-sdk, cn and VS Code settings; optionally as a Cloudflare Worker |
+| [`pr`](skills/pr/SKILL.md) | Write PR bodies, publish evidence as PR artifacts, and split large changes into stacked PRs |
