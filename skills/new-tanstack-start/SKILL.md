@@ -16,7 +16,7 @@ Take the app name from the request, if it gives one. Run step 7 only if the user
 
 Check that `vp` is available with `vp --version`. If it is missing, stop and point the user to https://viteplus.dev/guide/.
 
-Run `ls -A` in the current directory. It counts as empty if it contains nothing, or only `.git` or `.DS_Store`.
+Run `ls -A` in the current directory. It counts as empty if it contains nothing, or only `.claude`, `.git` or `.DS_Store`.
 
 | Current directory | App name | Target |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ Replace `APP_NAME` with the app name, or with `.` for the current directory:
 vp create @tanstack/start --package-manager pnpm --no-interactive -- APP_NAME --blank -y
 ```
 
-If the target is `.` and it contains `.git` or `.DS_Store`, append `--force`; otherwise the generator refuses to run. It keeps the existing Git history and remotes. Do not use `--force` in any other case.
+If the target is `.` and it contains `.claude`, `.git` or `.DS_Store`, append `--force` without asking; otherwise the generator refuses to run. It keeps the contents of `.claude`, the Git history and the remotes. Do not use `--force` in any other case.
 
 Run every remaining command from the app's root. Then rename the agent instructions:
 
@@ -135,13 +135,21 @@ Only if the project uses Tailwind CSS, which `--blank` does not include, also ad
    vp dlx skills@latest add vercel-labs/ui --skill ui-sdk --agent claude-code -y
    ```
 
-## 5. Install cn
+## 5. Install cn and approve package skills
 
 ```bash
 vp add cn
 ```
 
 Import it directly with `import { cn } from "cn"`. Do not add `clsx`, `tailwind-merge` or a wrapper around them.
+
+Then approve the agent skills that these packages provide, which pnpm leaves pending:
+
+```bash
+pnpm approve @cloudflare/oxlint-config @tanstack/react-router @tanstack/react-start
+```
+
+Leave `@ui-sdk/core` pending: its skill is already installed in step 4. Do not use `--all`, and do not approve any other package without asking.
 
 ## 6. Verify
 
@@ -197,4 +205,13 @@ Do not deploy or create Cloudflare resources unless the user asks.
 
 ## 8. Report
 
-Tell the user where the app is, whether the build and check passed, and that `vp run dev` starts it on port 3000. If you configured a Worker, also give its name from `cloudflare.config.ts` and say that it is not deployed. Mention anything that differed from these steps. Leave the files uncommitted unless the user asked for a commit.
+Keep it short. Tell the user:
+
+- Where the app is, and whether the build and check passed.
+- That `vp run dev` starts it on port 3000.
+- If you configured a Worker, its name from `cloudflare.config.ts` and that it is not deployed.
+- Any step that failed, was skipped or was done differently from these instructions.
+
+Do not add a "things to note" section or similar. Expected behavior is not worth reporting: using `--force` as described above, the default observability settings from `cf`, the security ratings printed by the skills installer, or `@ui-sdk/core` pending approval.
+
+Leave the files uncommitted unless the user asked for a commit.
