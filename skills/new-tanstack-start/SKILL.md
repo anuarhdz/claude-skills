@@ -1,14 +1,16 @@
 ---
 name: new-tanstack-start
-description: Create a new TanStack Start app with Vite+, pnpm, shared oxfmt and oxlint configs, ui-sdk, cn and VS Code settings. Use when asked to start, create or scaffold a new TanStack Start project or app. Not for adding these tools to an existing project.
-argument-hint: "[app-name]"
+description: Create a new TanStack Start app with Vite+, pnpm, shared oxfmt and oxlint configs, ui-sdk, cn and VS Code settings, and optionally configure it as a Cloudflare Worker. Use when asked to start, create or scaffold a new TanStack Start project or app, including a Cloudflare Worker with TanStack Start. Not for adding these tools to an existing project.
+argument-hint: "[app-name] [with a Cloudflare Worker]"
 ---
 
 # New TanStack Start app
 
 Scaffold a blank TanStack Start app and apply the default toolchain. Follow the steps in order: later steps depend on files that earlier ones generate.
 
-Requested app name: `$ARGUMENTS`
+Request: `$ARGUMENTS`
+
+Take the app name from the request, if it gives one. Run step 7 only if the user asked for a Cloudflare Worker, here or in their message.
 
 ## 1. Choose the target
 
@@ -155,6 +157,44 @@ vp check --fix
 
 Both must pass. Fix the cause of any failure; do not disable rules or loosen the config to get a pass.
 
-## 7. Report
+## 7. Configure a Cloudflare Worker (only if requested)
 
-Tell the user where the app is, whether the build and check passed, and that `vp run dev` starts it on port 3000. Mention anything that differed from these steps. Leave the files uncommitted unless the user asked for a commit.
+Skip this step unless the user asked for a Cloudflare Worker. Do not offer it or add it by default.
+
+1. In `pnpm-workspace.yaml`, add `workerd: true` under the existing `allowBuilds` key. Without it, pnpm blocks the install script of the local Workers runtime and the setup stops halfway.
+
+2. Install `cf` in the project and use that copy for the setup. An older global `cf` may not recognize the `lazyPlugins` wrapper in `vite.config.ts`.
+
+   ```bash
+   vp add -D cf
+   ```
+
+   ```bash
+   vp exec cf init .
+   ```
+
+   This adds the Cloudflare plugin to `vite.config.ts`, creates `cloudflare.config.ts`, and adds the `deploy` and `cf-typegen` scripts. Do not install Wrangler or create a Wrangler configuration file.
+
+3. Append this section to the end of `CLAUDE.md`:
+
+   ```md
+   ## Cloudflare
+
+   When interacting with Cloudflare, use the `cf` CLI.
+   ```
+
+4. Verify again. The check also formats the files `cf` edited.
+
+   ```bash
+   vp exec cf build
+   ```
+
+   ```bash
+   vp check --fix
+   ```
+
+Do not deploy or create Cloudflare resources unless the user asks.
+
+## 8. Report
+
+Tell the user where the app is, whether the build and check passed, and that `vp run dev` starts it on port 3000. If you configured a Worker, also give its name from `cloudflare.config.ts` and say that it is not deployed. Mention anything that differed from these steps. Leave the files uncommitted unless the user asked for a commit.
