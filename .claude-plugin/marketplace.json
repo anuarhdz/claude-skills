@@ -1,0 +1,14 @@
+{
+  "name": "anuarhdz-skills",
+  "description": "Personal Claude Code skills by anuarhdz.",
+  "owner": {
+    "name": "anuarhdz"
+  },
+  "plugins": [
+    {
+      "name": "anuarhdz",
+      "source": "./",
+      "description": "Personal collection of Claude Code skills."
+    }
+  ]
+}
