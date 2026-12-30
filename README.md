@@ -65,4 +65,6 @@ claude plugin update anuarhdz@anuarhdz-skills
 
 ## Skills
 
-None yet.
+| Skill | Description |
+| --- | --- |
+| [`new-tanstack-start`](skills/new-tanstack-start/SKILL.md) | Create a TanStack Start app with Vite+, pnpm, shared oxfmt and oxlint configs, ui-sdk, cn and VS Code settings |
